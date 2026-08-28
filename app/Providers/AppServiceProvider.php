@@ -24,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        if (! \Schema::hasTable('locations') || ! \Schema::hasTable('services')) {
+            return;
+        }
+
         $user = new User;
 
         $locations = \App\Location::latest('id', 'user_id', 'desc', 'value', 'created_at')->get();

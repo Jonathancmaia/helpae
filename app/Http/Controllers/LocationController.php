@@ -7,6 +7,7 @@ use Auth;
 
 use App\Location;
 use App\Location_pic;
+use App\User;
 
 use Intervention\Image\ImageManagerStatic as Image;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +15,20 @@ use Illuminate\Support\Facades\DB;
 
 class LocationController extends Controller
 {
+    public function index()
+    {
+        $locations = \App\Location::where('suspended', false)->latest()->get();
+
+        $user = new User;
+        foreach ($locations as $location) {
+            $location->type = 'location';
+            $location->pics = \App\Location_pic::where('location_id', $location->id)->get();
+            $location->isVip = $user::where(['id' => $location->user_id])->pluck('isVip')->first() !== 0 ? true : false;
+        }
+
+        return view('locations', ['locationOrServices' => $locations]);
+    }
+
     public function getDesc(Request $request)
     {
         $location = new Location;

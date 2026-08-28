@@ -8,6 +8,7 @@ use Auth;
 
 use App\Service;
 use App\Service_pic;
+use App\User;
 
 use Intervention\Image\ImageManagerStatic as Image;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +16,20 @@ use Illuminate\Support\Facades\DB;
 
 class ServiceController extends Controller
 {
+    public function index()
+    {
+        $services = \App\Service::where('suspended', false)->latest()->get();
+
+        $user = new User;
+        foreach ($services as $service) {
+            $service->type = 'service';
+            $service->pics = \App\Service_pic::where('service_id', $service->id)->get();
+            $service->isVip = $user::where(['id' => $service->user_id])->pluck('isVip')->first() !== 0 ? true : false;
+        }
+
+        return view('services', ['locationOrServices' => $services]);
+    }
+
     public function getDesc(Request $request)
     {
         $service = new Service;
